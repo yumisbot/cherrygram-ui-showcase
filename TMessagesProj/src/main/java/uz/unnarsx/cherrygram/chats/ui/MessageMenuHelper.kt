@@ -28,7 +28,10 @@ class MessageMenuHelper {
         fun getMessageMenuGapColor(resourceProvider: Theme.ResourcesProvider?): Int = 0
     }
 
-    class MaxHeightLinearLayout(context: Context) : LinearLayout(context)
+    class MaxHeightLinearLayout(context: Context) : LinearLayout(context) {
+        fun setMaxWidth(maxWidth: Int) {}
+        fun setMaxHeight(maxHeight: Int) {}
+    }
 
     @JvmOverloads
     fun allowNewMessageMenu(message: MessageObject? = null): Boolean = false
@@ -77,4 +80,8 @@ class MessageMenuHelper {
     fun runAfterMenuClosed(runnable: Runnable?) {
         runnable?.run()
     }
+
+    fun onChatListTouchEvent(ev: MotionEvent?): Boolean = false
+
+    fun takeChatListCancel(): Boolean = false
 }

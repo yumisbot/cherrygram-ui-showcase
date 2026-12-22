@@ -41,8 +41,9 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: Cache native CMake build outputs (arm64-v8a)
-        uses: actions/cache@v4
+      - name: Restore native CMake build outputs (arm64-v8a)
+        id: cache-cxx
+        uses: actions/cache/restore@v4
         with:
           path: TMessagesProj/.cxx
           key: cxx-arm64-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt', 'TMessagesProj/jni/**/CMakeLists.txt', 'TMessagesProj/jni/*.c', 'TMessagesProj/jni/*.cpp', 'TMessagesProj/jni/*.cc', 'TMessagesProj/jni/*.h', 'TMessagesProj/build.gradle') }}
@@ -144,3 +145,10 @@ jobs:
           name: cherrygram-ui-showcase-debug-apk
           path: TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Save native CMake build outputs (even if Java/Kotlin fails)
+        if: always() && steps.cache-cxx.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: TMessagesProj/.cxx
+          key: ${{ steps.cache-cxx.outputs.cache-primary-key }}
