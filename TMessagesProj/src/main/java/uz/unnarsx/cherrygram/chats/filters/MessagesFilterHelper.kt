@@ -28,5 +28,5 @@ object MessagesFilterHelper {
         text: CharSequence?
     ): ArrayList<TLRPC.MessageEntity>? = entities
 
-    fun spoilerText(messageObject: MessageObject?, text: CharSequence?): CharSequence? = text
+    fun spoilerText(messageObject: MessageObject?, text: CharSequence?): String? = text?.toString()
 }

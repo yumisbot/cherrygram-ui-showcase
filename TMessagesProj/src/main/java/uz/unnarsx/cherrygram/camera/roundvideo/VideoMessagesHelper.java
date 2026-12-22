@@ -19,4 +19,5 @@ public class VideoMessagesHelper {
     public static boolean isCamera60Fps() { return false; }
     public void prepareCameraSwitch(@Nullable Object view) {}
     public void showExposureControls(@Nullable Object view) {}
+    public void showExposureControls(@Nullable Object view, boolean show) {}
 }

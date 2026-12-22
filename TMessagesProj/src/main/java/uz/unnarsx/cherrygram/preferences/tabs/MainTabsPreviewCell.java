@@ -16,7 +16,7 @@ public class MainTabsPreviewCell extends FrameLayout {
 
     public void setEditMode(boolean editMode) {}
 
-    public void setOnTabsChangedListener(@Nullable Object listener) {}
+    public void setOnTabsChangedListener(@Nullable Runnable listener) {}
 
     public void setTabs(
             @Nullable ArrayList<?> tabs,

@@ -13,5 +13,7 @@ class CGProfileMusicBeat {
         fun dispatch(beat: Float) {}
     }
 
+    fun configure(sampleRateHz: Int, channelCount: Int, encoding: Int) {}
+
     fun consume(buffer: ByteBuffer?): Float = -1f
 }

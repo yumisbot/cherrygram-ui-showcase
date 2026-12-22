@@ -2,11 +2,10 @@ package uz.unnarsx.cherrygram.camera;
 
 import android.content.Context;
 import android.util.Range;
-import android.util.Size;
-import android.view.Window;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
+import androidx.camera.core.CameraInfo;
 import androidx.camera.core.ImageCapture;
 import androidx.camera.core.MeteringPointFactory;
 import androidx.camera.core.Preview;
@@ -15,11 +14,13 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LifecycleRegistry;
 
+import org.telegram.messenger.camera.Size;
+
 import java.io.File;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
-public class CameraXController {
+public class CameraXController implements CherryZoomSliderView.ZoomController {
     public static final int CAMERA_NONE = 0;
     public static final int CAMERA_NIGHT = 1;
     public static final int CAMERA_AUTO = 2;
@@ -38,8 +39,16 @@ public class CameraXController {
 
     public static class CameraLifecycle implements LifecycleOwner {
         private final LifecycleRegistry registry = new LifecycleRegistry(this);
+        private boolean destroyed;
+
         public void start() { registry.setCurrentState(Lifecycle.State.STARTED); }
-        public void stop() { registry.setCurrentState(Lifecycle.State.CREATED); }
+        public void pause() { registry.setCurrentState(Lifecycle.State.CREATED); }
+        public void stop() {
+            destroyed = true;
+            registry.setCurrentState(Lifecycle.State.DESTROYED);
+        }
+        public boolean isDestroyed() { return destroyed; }
+
         @Override
         public Lifecycle getLifecycle() { return registry; }
     }
@@ -52,7 +61,8 @@ public class CameraXController {
 
     public CameraXController(CameraLifecycle lifecycle, MeteringPointFactory factory, Preview.SurfaceProvider provider) {}
 
-    public void setOnLensSwitchStarted(Consumer<Boolean> cb) {}
+    public void setUltraWideStartAllowed(boolean allowed) {}
+    public void setOnLensSwitchStarted(Runnable cb) {}
     public void setOnLensSettled(Runnable cb) {}
     public void addLensSwitchListener(LensSwitchListener listener) {}
     public void removeLensSwitchListener(LensSwitchListener listener) {}
@@ -75,26 +85,33 @@ public class CameraXController {
     public boolean isPreviewing() { return false; }
     public boolean hasFrontFaceCamera() { return false; }
     public boolean hasGoodCamera() { return false; }
+    public static boolean hasGoodCamera(Context context) { return false; }
 
     public boolean isAvailableAutoMode() { return false; }
     public boolean isAvailableHdrMode() { return false; }
     public boolean isAvailableNightMode() { return false; }
     public boolean isAvailableWideMode() { return false; }
     public boolean isExposureCompensationSupported() { return false; }
-    public void setExposureCompensation(int index) {}
+    public boolean isFlashAvailable() { return false; }
+    public void setExposureCompensation(float value) {}
 
     public float getZoomRatio() { return zoomRatio; }
     public float getMaxZoomRatio() { return 1f; }
     public Range<Float> getZoomRatioRange() { return new Range<>(1f, 1f); }
+    public static Range<Float> getZoomRatioRange(@Nullable CameraInfo info) { return new Range<>(1f, 1f); }
     public void setZoomRatio(float ratio) { this.zoomRatio = ratio; }
     public void setZoom(float ratio) { this.zoomRatio = ratio; }
-    public void resetZoom() { this.zoomRatio = 1f; }
+    public float resetZoom() {
+        this.zoomRatio = 1f;
+        return 1f;
+    }
 
     public int getCurrentFlashMode() { return ImageCapture.FLASH_MODE_OFF; }
-    public void setNextFlashMode() {}
+    public int setNextFlashMode() { return ImageCapture.FLASH_MODE_OFF; }
     public void setTorchEnabled(boolean enabled) {}
     public void switchCamera() { frontFace = !frontFace; }
     public void focusToPoint(int x, int y) {}
+    public void focusToPoint(int x, int y, boolean autoFocus) {}
     public void setCaptureRotation(int rotation) {}
     public void setPreviewRotation(int rotation) {}
 
@@ -103,6 +120,7 @@ public class CameraXController {
 
     public void takePicture(File file, Runnable onDone) {}
     public void takePicture(File file, boolean mirrored, Runnable onDone) {}
-    public void recordVideo(File file, boolean mirrored, Runnable onDone) {}
+    public void recordVideo(File file, boolean mirrored, Object onStop) {}
     public void stopVideoRecording() {}
+    public void stopVideoRecording(boolean abandon) {}
 }

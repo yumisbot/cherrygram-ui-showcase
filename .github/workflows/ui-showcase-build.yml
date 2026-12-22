@@ -118,7 +118,7 @@ jobs:
               fun getAppID(): Int = APP_ID
               fun getAppHash(): String = APP_HASH
 
-              fun getProfileDC(fragment: BaseFragment?, user: TLRPC.User?, chat: TLRPC.Chat?): String = ""
+              fun getProfileDC(fragment: BaseFragment?, user: TLRPC.User?, chat: TLRPC.Chat?): StringBuilder = StringBuilder("")
 
               @JvmOverloads
               fun getCountryByPhone(fragment: BaseFragment?, user: TLRPC.User?, hide: Boolean = false): String = ""

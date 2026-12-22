@@ -7,6 +7,10 @@ import android.view.View
 import android.widget.FrameLayout
 
 open class CGProfileAvatarEffectsLayout(context: Context) : FrameLayout(context) {
+    fun interface OnMusicPlayingListener {
+        fun onMusicPlaying(playing: Boolean)
+    }
+
     fun applyPatternPulse(canvas: Canvas?, view: View?) {}
 
     fun dispatchGiftTouch(ev: MotionEvent?): Boolean = false
@@ -18,7 +22,7 @@ open class CGProfileAvatarEffectsLayout(context: Context) : FrameLayout(context)
         avatarContainer: Any?,
         storyView: Any?,
         topView: Any?,
-        onMusicPlaying: Any?
+        onMusicPlaying: OnMusicPlayingListener?
     ) {}
 
     fun setStoryRingDim(dim: Float) {}
