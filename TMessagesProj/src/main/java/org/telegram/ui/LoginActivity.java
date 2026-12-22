@@ -745,7 +745,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             slideViewsContainer.addView(views[a], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER, AndroidUtilities.isTablet() ? 26 : 18, needsTopMargin ? 30 : 0, AndroidUtilities.isTablet() ? 26 : 18, 0));
         }
 
-        Bundle savedInstanceState = activityMode == MODE_LOGIN ? loadCurrentState(newAccount, currentAccount) : null;
+        final boolean isShowcaseLogin = UiShowcaseManager.ENABLED && arguments != null && arguments.containsKey("ui_showcase_page");
+        Bundle savedInstanceState = (activityMode == MODE_LOGIN && !isShowcaseLogin) ? loadCurrentState(newAccount, currentAccount) : null;
         if (savedInstanceState != null) {
             int viewNum = savedInstanceState.getInt("currentViewNum", 0);
             if (viewNum < 0 || viewNum >= views.length)
@@ -776,6 +777,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     savedInstanceState = null;
                     clearCurrentState();
                 }
+            }
+        }
+        if (isShowcaseLogin) {
+            currentViewNum = arguments.getInt("ui_showcase_page", VIEW_PHONE_INPUT);
+            if (currentViewNum >= 0 && currentViewNum < views.length) {
+                views[currentViewNum].setParams(arguments, false);
             }
         }
 

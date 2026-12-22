@@ -19,14 +19,14 @@ object MessagesFilterHelper {
 
     fun shouldBlockMessage(messageObject: MessageObject?): Boolean = false
 
-    fun addSpoilerEntities(messageObject: MessageObject?): ArrayList<TLRPC.MessageEntity>? =
-        messageObject?.messageOwner?.entities
+    fun addSpoilerEntities(messageObject: MessageObject?): ArrayList<TLRPC.MessageEntity> =
+        messageObject?.messageOwner?.entities ?: ArrayList()
 
     fun addSpoilerEntities(
         messageObject: MessageObject?,
         entities: ArrayList<TLRPC.MessageEntity>?,
         text: CharSequence?
-    ): ArrayList<TLRPC.MessageEntity>? = entities
+    ): ArrayList<TLRPC.MessageEntity> = entities ?: ArrayList()
 
     fun spoilerText(messageObject: MessageObject?, text: CharSequence?): String? = text?.toString()
 }

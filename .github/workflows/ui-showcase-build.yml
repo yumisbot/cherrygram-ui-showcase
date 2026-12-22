@@ -139,11 +139,16 @@ jobs:
             --no-daemon \
             --stacktrace
 
+      - name: Locate built APKs
+        run: find TMessagesProj_App -name "*.apk" -ls
+
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: cherrygram-ui-showcase-debug-apk
-          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          path: |
+            TMessagesProj_App/afat/**/*.apk
+            TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
       - name: Save native CMake build outputs (even if Java/Kotlin fails)
