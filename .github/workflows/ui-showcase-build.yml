@@ -32,6 +32,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Gradle (with caching)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v3
         with:
