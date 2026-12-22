@@ -15,6 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
+    env:
+      CCACHE_DIR: /home/runner/.ccache
+      CCACHE_MAXSIZE: 2G
+      CCACHE_SLOPPINESS: time_macros,include_file_mtime,include_file_ctime
+      CI_CCACHE: /usr/bin/ccache
+
     steps:
       - name: Free disk space on runner
         run: |
@@ -26,7 +32,46 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Compute submodule cache key
+        id: submodule-key
+        run: |
+          KEY=$(git ls-tree -r HEAD | grep '^160000' | sha256sum | cut -d' ' -f1)
+          echo "key=submodules-${{ runner.os }}-$KEY" >> "$GITHUB_OUTPUT"
+
+      - name: Restore submodules cache
+        id: cache-submodules
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/modules
+            TMessagesProj/jni/mtproto-engine
+            TMessagesProj/jni/td
+            TMessagesProj/jni/tgcalls
+            TMessagesProj/jni/tinyasr
+            TMessagesProj/jni/tinylid
+            TMessagesProj/jni/tlottie
+            TMessagesProj/jni/twidget
+            TMessagesProj/jni/voip/webrtc
+            TMessagesProj/jni/wallet-engine
+            TMessagesProj/jni/third_party/absl
+            TMessagesProj/jni/third_party/boost-regex
+            TMessagesProj/jni/third_party/boringssl
+            TMessagesProj/jni/third_party/dav1d
+            TMessagesProj/jni/third_party/ffmpeg
+            TMessagesProj/jni/third_party/libprisma
+            TMessagesProj/jni/third_party/libsrtp
+            TMessagesProj/jni/third_party/libvpx
+            TMessagesProj/jni/third_party/libyuv
+            TMessagesProj/jni/third_party/openh264
+            TMessagesProj/jni/third_party/sframe
+            TMessagesProj/jni/third_party/sqlite
+            TMessagesProj/jni/third_party/xiph
+            TMessagesProj_Modules/jlatexmath
+            TMessagesProj_Modules/media
+          key: ${{ steps.submodule-key.outputs.key }}
+
       - name: Initialize submodules (shallow)
+        if: steps.cache-submodules.outputs.cache-hit != 'true'
         run: |
           git submodule update --init --recursive --depth=1
 
@@ -41,14 +86,20 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: Restore native CMake build outputs (arm64-v8a)
-        id: cache-cxx
+      - name: Install ccache
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ccache
+          mkdir -p "$CCACHE_DIR"
+
+      - name: Restore ccache (content-hashed native build cache)
+        id: cache-ccache
         uses: actions/cache/restore@v4
         with:
-          path: TMessagesProj/.cxx
-          key: cxx-arm64-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt', 'TMessagesProj/jni/**/CMakeLists.txt', 'TMessagesProj/jni/*.c', 'TMessagesProj/jni/*.cpp', 'TMessagesProj/jni/*.cc', 'TMessagesProj/jni/*.h', 'TMessagesProj/build.gradle') }}
+          path: /home/runner/.ccache
+          key: ccache-arm64-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
-            cxx-arm64-${{ runner.os }}-
+            ccache-arm64-${{ runner.os }}-
 
       - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v3
@@ -139,6 +190,17 @@ jobs:
             --no-daemon \
             --stacktrace
 
+      - name: Show ccache stats
+        if: always()
+        run: ccache -s || true
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/.ccache
+          key: ccache-arm64-${{ runner.os }}-${{ github.sha }}
+
       - name: Locate built APKs
         run: find TMessagesProj_App -name "*.apk" -ls
 
@@ -151,10 +213,3 @@ jobs:
             TMessagesProj_App/build/outputs/apk/**/*.apk
             TMessagesProj_App/afat/**/*.apk
           if-no-files-found: error
-
-      - name: Save native CMake build outputs (even if Java/Kotlin fails)
-        if: always() && steps.cache-cxx.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: TMessagesProj/.cxx
-          key: ${{ steps.cache-cxx.outputs.cache-primary-key }}
