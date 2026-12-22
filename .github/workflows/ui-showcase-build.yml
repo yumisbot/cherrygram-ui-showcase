@@ -1,0 +1,124 @@
+name: Build UI Showcase APK
+
+on:
+  push:
+    branches:
+      - ui-showcase
+  workflow_dispatch:
+
+jobs:
+  build-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Free disk space on runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/* /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Initialize submodules (shallow)
+        run: |
+          git submodule update --init --recursive --depth=1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: >
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+            ndk;27.2.12479018
+            cmake;3.22.1
+
+      - name: Generate local.properties and throwaway debug keystore
+        run: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          keytool -genkeypair -v \
+            -keystore Your_Key.jks \
+            -storepass Your_Password \
+            -alias Your_Alias \
+            -keypass Your_Password \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -dname "CN=Cherrygram UI Showcase, O=Local, C=US"
+
+      - name: Generate offline stub Extra.kt
+        run: |
+          if [ ! -f TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt ]; then
+            cat <<'EOF' > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
+          package uz.unnarsx.cherrygram
+
+          import android.app.Activity
+          import org.telegram.tgnet.TLRPC
+          import org.telegram.ui.ActionBar.BaseFragment
+
+          object Extra {
+              const val APP_ID: Int = 12345
+              const val APP_HASH: String = "00000000000000000000000000000000"
+
+              @JvmField val SMS_HASH: String = "SHOWCASE"
+              @JvmField val VERIF_LOG: Array<String> = arrayOf("")
+              @JvmField val FILE_NAME_HASH: Array<String> = arrayOf("")
+              @JvmField val GITLAB_RAW_URL_HASH: Array<String> = arrayOf("")
+              @JvmField val FILE_NAME_MARKETPLACE_HASH: Array<String> = arrayOf("")
+              @JvmField val GITLAB_RAW_URL_MARKETPLACE_HASH: Array<String> = arrayOf("")
+              @JvmField val FILE_NAME_BLOCKED_HASH: Array<String> = arrayOf("")
+              @JvmField val GITLAB_RAW_URL_BLOCKED_HASH: Array<String> = arrayOf("")
+              @JvmField val FILE_NAME_BADGE_COLORS_HASH: Array<String> = arrayOf("")
+              @JvmField val GITLAB_RAW_URL_BADGE_COLORS_HASH: Array<String> = arrayOf("")
+              @JvmField val FILE_NAME_TON_RATE_HASH: Array<String> = arrayOf("")
+              @JvmField val TG_BLOCKED_URL: Array<String> = arrayOf("")
+
+              @JvmField val APP_ARRAY: Array<String> = arrayOf("showcase")
+              @JvmField val HASH_ARRAY: Array<String> = arrayOf("showcase")
+              @JvmField val SMS_ARRAY: Array<String> = arrayOf("SHOWCASE")
+              @JvmField val Name_Arr: Array<String> = arrayOf("showcase")
+              @JvmField val Name_Arr2: Array<String> = arrayOf("showcase")
+              @JvmField val Name_Arr3: Array<String> = arrayOf("showcase")
+              @JvmField val Name_ArrTwo: Array<String> = arrayOf("showcase")
+              @JvmField val Name_ArrTwo1: Array<String> = arrayOf("showcase")
+              @JvmField val Name_ArrTwo2: Array<String> = arrayOf("showcase")
+              @JvmField val Name_ArrTwo3: Array<String> = arrayOf("showcase")
+              @JvmField val Name_ArrTwo4: Array<String> = arrayOf("showcase")
+              @JvmField val Name_ArrTwo5: Array<String> = arrayOf("showcase")
+              @JvmField val Name_ArrTwo6: Array<String> = arrayOf("showcase")
+              @JvmField val XName_Arr: Array<String> = arrayOf("showcase")
+              @JvmField val XName_ArrTwo: Array<String> = arrayOf("showcase")
+
+              fun getAppID(): Int = APP_ID
+              fun getAppHash(): String = APP_HASH
+
+              fun getProfileDC(fragment: BaseFragment?, user: TLRPC.User?, chat: TLRPC.Chat?): String = ""
+
+              @JvmOverloads
+              fun getCountryByPhone(fragment: BaseFragment?, user: TLRPC.User?, hide: Boolean = false): String = ""
+
+              fun addBirthdayToCalendar(activity: Activity?, userId: Long) {}
+
+              fun getRegistrationDate(fragment: BaseFragment?, userId: Long, chatId: Long): String = "Offline Showcase"
+          }
+          EOF
+          fi
+
+      - name: Build afatDebug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cherrygram-ui-showcase-debug-apk
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          if-no-files-found: error
