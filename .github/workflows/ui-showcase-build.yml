@@ -147,8 +147,9 @@ jobs:
         with:
           name: cherrygram-ui-showcase-debug-apk
           path: |
-            TMessagesProj_App/afat/**/*.apk
+            TMessagesProj_App/build/intermediates/apk/**/*.apk
             TMessagesProj_App/build/outputs/apk/**/*.apk
+            TMessagesProj_App/afat/**/*.apk
           if-no-files-found: error
 
       - name: Save native CMake build outputs (even if Java/Kotlin fails)
