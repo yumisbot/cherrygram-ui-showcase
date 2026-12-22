@@ -47,9 +47,10 @@ jobs:
             ndk;27.2.12479018
             cmake;3.22.1
 
-      - name: Generate local.properties and throwaway debug keystore
+      - name: Generate local.properties, secrets_for_ci.env, and throwaway debug keystore
         run: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          cp secrets_for_ci.env.example secrets_for_ci.env
           keytool -genkeypair -v \
             -keystore Your_Key.jks \
             -storepass Your_Password \
