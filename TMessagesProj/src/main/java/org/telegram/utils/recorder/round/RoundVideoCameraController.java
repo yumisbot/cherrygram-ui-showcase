@@ -39,7 +39,7 @@ import java.util.Set;
 
 import uz.unnarsx.cherrygram.core.configs.CherrygramCameraConfig;
 
-final class RoundVideoCameraController extends RoundVideoCameraSource {
+class RoundVideoCameraController extends RoundVideoCameraSource {
 
     interface Callback {
         void onConfigured(@NonNull CameraInfo info, boolean cameraSwitch);
